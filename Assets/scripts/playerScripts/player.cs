@@ -21,6 +21,7 @@ using UnityEngine.UI;
 using UnityEngine.Animations;
 using System.Net;
 using System.Collections;
+using System.IO;
 
 public class player : MonoBehaviour
 {
@@ -79,14 +80,26 @@ public class player : MonoBehaviour
     float diconecttimer = 0;
     TMP_Text toolDesk;
     dropedItem[] dropeditems;
+    string savePath = null;
+    float lastUpdateTime = 0f;
+    string worldName = null;
 
     private void Awake()
     {
         Application.runInBackground = true;
+        savePath = Application.persistentDataPath;
         if (SceneManager.GetActiveScene().name == "menu")
         {
             this.enabled = false;
             return;
+        }
+        if (!Directory.Exists(savePath))
+        {
+            Directory.CreateDirectory(savePath);
+        }
+        if (!Directory.Exists(savePath + "/saves"))
+        {
+            Directory.CreateDirectory(savePath + "/saves");
         }
     }
     IEnumerator Start()
@@ -122,6 +135,7 @@ public class player : MonoBehaviour
         walkAnimation = transform.parent.GetComponent<Animator>();
         toolDesk = GameObject.Find("toolDesk").GetComponent<TMP_Text>();
         toolDesk.gameObject.SetActive(false);
+        worldName = startGame.worldName.Replace("\u200B", "").Replace("\uFEFF", "").Trim();
         for (int i = 0; i < 8; i++)
         {
             inventory[i] = new InventoryItem();
@@ -176,13 +190,26 @@ public class player : MonoBehaviour
                 }
             }
         }
-        
+        JObject json = JObject.Parse(loadGame());
+        transform.parent.position = new Vector3((float)json["x"], (float)json["y"], (float)json["z"]);
+        transform.parent.eulerAngles = new Vector3(transform.parent.eulerAngles.x, (float)json["rot"], transform.parent.eulerAngles.z);
+        hp = (int)json["hp"];
+        money = (int)json["money"];
+        inventory = json["inventory"].ToObject<InventoryItem[]>();
+        selectedSlot = (int)json["selectedSlot"];
+        smokedcigarettes = json["smokedcigarettes"].ToObject<Dictionary<string, int>>();
     }
 
     void Update()
     {
         if (SceneManager.GetActiveScene().name == "menu") return;
-        
+
+        if (Time.time - lastUpdateTime >= 30f)
+        {
+            SaveGame();
+            lastUpdateTime = Time.time;
+        }
+
         for 
             (int i = 0; i < 8; i++)
         {
@@ -666,6 +693,29 @@ public class player : MonoBehaviour
         }
         transform.parent.position += move.normalized * speed * Time.fixedDeltaTime;
     }
+
+    public void SaveGame()
+    {
+        var json = new
+        {
+            x = transform.parent.position.x,
+            y = transform.parent.position.y,
+            z = transform.parent.position.z,
+            rot = transform.parent.rotation.eulerAngles.y,
+            hp = hp,
+            money = money,
+            inventory = inventory,
+            selectedSlot = selectedSlot,
+            smokedcigarettes = smokedcigarettes
+        };
+        File.WriteAllText(savePath + "/saves/" + worldName + "/world.json", JsonConvert.SerializeObject(json));
+        Debug.Log("сохранено в " + savePath+"/saves/" + worldName +"/world.json");
+    }
+
+    public string loadGame()
+    {
+        return File.ReadAllText(savePath + "/saves/" + worldName + "/world.json");
+    }
     IEnumerator ShowDamageScreen()
     {
         damage.SetActive(true);
@@ -1053,7 +1103,7 @@ public class Player
     public string Id { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
-    public float Z { get; set; }
+    public float Z { get; set; } 
     public float RotX { get; set; }
     public float RotY { get; set; }
     public float RotZ { get; set; }
