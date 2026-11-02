@@ -43,7 +43,7 @@ public class player : MonoBehaviour
     GameObject damage;
     GameObject colideObject;
     bool isGrounded;
-    public float jumpForce = 50f;
+    float jumpForce = 7f;
     Rigidbody rb;
     public string work;
     InventoryItem[] inventory = new InventoryItem[8];
@@ -135,7 +135,10 @@ public class player : MonoBehaviour
         walkAnimation = transform.parent.GetComponent<Animator>();
         toolDesk = GameObject.Find("toolDesk").GetComponent<TMP_Text>();
         toolDesk.gameObject.SetActive(false);
-        worldName = startGame.worldName.Replace("\u200B", "").Replace("\uFEFF", "").Trim();
+        if (SceneManager.GetActiveScene().name == "game")
+        {
+            worldName = startGame.worldName.Replace("\u200B", "").Replace("\uFEFF", "").Trim();
+        }
         for (int i = 0; i < 8; i++)
         {
             inventory[i] = new InventoryItem();
@@ -190,26 +193,31 @@ public class player : MonoBehaviour
                 }
             }
         }
-        JObject json = JObject.Parse(loadGame());
-        transform.parent.position = new Vector3((float)json["x"], (float)json["y"], (float)json["z"]);
-        transform.parent.eulerAngles = new Vector3(transform.parent.eulerAngles.x, (float)json["rot"], transform.parent.eulerAngles.z);
-        hp = (int)json["hp"];
-        money = (int)json["money"];
-        inventory = json["inventory"].ToObject<InventoryItem[]>();
-        selectedSlot = (int)json["selectedSlot"];
-        smokedcigarettes = json["smokedcigarettes"].ToObject<Dictionary<string, int>>();
+        if (SceneManager.GetActiveScene().name == "game")
+        {
+            JObject json = JObject.Parse(loadGame());
+            transform.parent.position = new Vector3((float)json["x"], (float)json["y"], (float)json["z"]);
+            transform.parent.eulerAngles = new Vector3(transform.parent.eulerAngles.x, (float)json["rot"], transform.parent.eulerAngles.z);
+            hp = (int)json["hp"];
+            money = (int)json["money"];
+            inventory = json["inventory"].ToObject<InventoryItem[]>();
+            selectedSlot = (int)json["selectedSlot"];
+            smokedcigarettes = json["smokedcigarettes"].ToObject<Dictionary<string, int>>();
+        }
     }
 
     void Update()
     {
         if (SceneManager.GetActiveScene().name == "menu") return;
 
-        if (Time.time - lastUpdateTime >= 30f)
+        if (SceneManager.GetActiveScene().name == "game")
         {
-            SaveGame();
-            lastUpdateTime = Time.time;
+            if (Time.time - lastUpdateTime >= 30f)
+            {
+                SaveGame();
+                lastUpdateTime = Time.time;
+            }
         }
-
         for 
             (int i = 0; i < 8; i++)
         {
@@ -466,17 +474,21 @@ public class player : MonoBehaviour
         {
             selectedSlot = 7;
         }
-        if (Keyboard.current.wKey.isPressed)
-        {
-            Debug.Log("W НАЖАТА");
-        }
         transform.parent.GetComponent<Animator>().SetBool("walkF", Keyboard.current.wKey.isPressed);
         transform.parent.GetComponent<Animator>().SetBool("walkB", Keyboard.current.sKey.isPressed);
         transform.parent.GetComponent<Animator>().SetBool("walkL", Keyboard.current.aKey.isPressed);
         transform.parent.GetComponent<Animator>().SetBool("walkR", Keyboard.current.dKey.isPressed);
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            if(menu.GetComponent<CanvasGroup>().alpha == 0)
+            if (SceneManager.GetActiveScene().name == "game")
+            {
+                if (Time.time - lastUpdateTime >= 30f)
+                {
+                    SaveGame();
+                    lastUpdateTime = Time.time;
+                }
+            }
+            if (menu.GetComponent<CanvasGroup>().alpha == 0)
             {
                 menu.GetComponent<CanvasGroup>().alpha = 1;
                 Cursor.visible = true;
@@ -742,7 +754,7 @@ public class player : MonoBehaviour
         if (other.CompareTag("ground"))
         {
             isGrounded = true;
-            Debug.Log(isGrounded);
+            Debug.Log("касаеться земли");
         }
 
         if (other.CompareTag("damage"))

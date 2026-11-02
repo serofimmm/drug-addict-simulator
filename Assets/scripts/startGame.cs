@@ -108,7 +108,7 @@ public class startGame : MonoBehaviour
         string savePath = Application.persistentDataPath + "/saves/";
         string[] dicts = Directory.GetDirectories(savePath);
         Debug.Log("там "+dicts.Length+" миров");
-        int y = 235;
+        int y = 200;
         foreach (string dict in dicts)
         {
             string d2 = dict;
@@ -131,7 +131,7 @@ public class startGame : MonoBehaviour
             tmpText.text = Path.GetFileName(d2);
             tmpText.fontSize = 70;
             tmpText.raycastTarget = false;
-            y += 210;
+            y -= 220;
         }
     }
 
