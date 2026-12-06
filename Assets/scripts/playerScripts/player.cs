@@ -83,6 +83,7 @@ public class player : MonoBehaviour
     string savePath = null;
     float lastUpdateTime = 0f;
     string worldName = null;
+    float cigareteTimer = 0f;
 
     private void Awake()
     {
@@ -243,7 +244,7 @@ public class player : MonoBehaviour
                 float scaleZ = item.prefab.transform.localScale.z;
                 GameObject itemN = Instantiate(inventory[selectedSlot].prefab, hand.transform.Find("item"));
                 itemN.transform.localPosition = Vector3.zero;
-                itemN.transform.localRotation = Quaternion.Euler(180, 0, 0);
+                itemN.transform.localRotation = inventory[selectedSlot].prefab.transform.localRotation;
                 itemN.transform.localScale = new Vector3(scaleX, scaleY, scaleZ);
                 lastitem = itemN;
                 lastInvItem = item;
@@ -309,7 +310,9 @@ public class player : MonoBehaviour
                         {
                             Debug.LogError("внутри пачки остались сигареты "+ smokedcigarettes[inventory[selectedSlot].id]);
                             GameObject cigarete = Instantiate(Resources.Load<GameObject>("Prefabs/cigarete"), head.transform.Find("mask object"));
-                            cigarete.transform.localPosition = new Vector3(0.00158f, -0.00072f, 0.0008f);
+                            cigarete.transform.localPosition = new Vector3(0.02f, -0.00072f, 0.0008f);
+                            cigarete.transform.localScale = new Vector3(0.05f, 0.05f, 0.5f);
+                            
                         }
                     }
                     else
@@ -318,6 +321,7 @@ public class player : MonoBehaviour
                         
                     }
                 }
+                
             }
             else
             {
@@ -328,7 +332,23 @@ public class player : MonoBehaviour
         {
             toolDesk.gameObject.SetActive(false);
         }
-
+        if(head.transform.Find("mask object").Find("cigarete(Clone)") != null)
+        {
+            toolDesk.text = cigareteTimer.ToString();
+            if (Keyboard.current.fKey.isPressed)
+            {
+                cigareteTimer += 0.1f;
+                head.transform.Find("mask object").Find("cigarete(Clone)").transform.localPosition = new Vector3(0.01f, -0.00072f, 0.0008f);
+            }
+            else
+            {
+                head.transform.Find("mask object").Find("cigarete(Clone)").transform.localPosition = new Vector3(0.02f, -0.00072f, 0.0008f);
+            }
+            if(cigareteTimer >= 6)
+            {
+                Destroy(head.transform.Find("mask object").Find("cigarete(Clone)").gameObject);
+            }
+        }
         Vector2 mousePos = Mouse.current.position.ReadValue();
         if (script == null)
         {
@@ -708,6 +728,12 @@ public class player : MonoBehaviour
 
     public void SaveGame()
     {
+        var i = inventory.Select(item => item == null ? null : new NetInventoryItem
+        {
+            prefab = item.prefab != null ? item.prefab.name : null,
+            image = item.image != null ? item.image.name : null,
+            id = item.id
+        }).ToArray();
         var json = new
         {
             x = transform.parent.position.x,
@@ -716,10 +742,11 @@ public class player : MonoBehaviour
             rot = transform.parent.rotation.eulerAngles.y,
             hp = hp,
             money = money,
-            inventory = inventory,
+            inventory = i,
             selectedSlot = selectedSlot,
             smokedcigarettes = smokedcigarettes
         };
+        
         File.WriteAllText(savePath + "/saves/" + worldName + "/world.json", JsonConvert.SerializeObject(json));
         Debug.Log("сохранено в " + savePath+"/saves/" + worldName +"/world.json");
     }
