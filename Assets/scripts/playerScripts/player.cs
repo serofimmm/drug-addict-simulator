@@ -347,6 +347,7 @@ public class player : MonoBehaviour
             if(cigareteTimer >= 6)
             {
                 Destroy(head.transform.Find("mask object").Find("cigarete(Clone)").gameObject);
+                cigareteTimer = 0;
             }
         }
         Vector2 mousePos = Mouse.current.position.ReadValue();
