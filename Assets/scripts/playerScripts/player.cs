@@ -282,13 +282,13 @@ public class player : MonoBehaviour
             if (inventory[selectedSlot].prefab.tag == "cigarettes")
             {
                 toolDesk.gameObject.SetActive(true);
-                if(5 - smokedcigarettes[inventory[selectedSlot].id] >= 0)
+                if(12 - smokedcigarettes[inventory[selectedSlot].id] >= 0)
                 {
-                    toolDesk.text = (5 - smokedcigarettes[inventory[selectedSlot].id]) + "/5";
+                    toolDesk.text = (12 - smokedcigarettes[inventory[selectedSlot].id]) + "/12";
                 }
                 else
                 {
-                    toolDesk.text = "0/5";
+                    toolDesk.text = "0/12";
                 }
                 
                 for (int i = 0; i <= smokedcigarettes[inventory[selectedSlot].id]; i++)
@@ -306,7 +306,7 @@ public class player : MonoBehaviour
                     {
                         Destroy(hand.transform.Find("item/cigarettes(Clone)/cigarette" + smokedcigarettes[inventory[selectedSlot].id]));
                         smokedcigarettes[inventory[selectedSlot].id]++;
-                        if (smokedcigarettes[inventory[selectedSlot].id] < 6)
+                        if (smokedcigarettes[inventory[selectedSlot].id] < 13)
                         {
                             Debug.LogError("внутри пачки остались сигареты "+ smokedcigarettes[inventory[selectedSlot].id]);
                             GameObject cigarete = Instantiate(Resources.Load<GameObject>("Prefabs/cigarete"), head.transform.Find("mask object"));
@@ -318,6 +318,7 @@ public class player : MonoBehaviour
                     else
                     {
                         Destroy(head.transform.Find("mask object").Find("cigarete(Clone)").gameObject);
+                        cigareteTimer = 0;
                         
                     }
                 }
@@ -344,7 +345,7 @@ public class player : MonoBehaviour
             {
                 head.transform.Find("mask object").Find("cigarete(Clone)").transform.localPosition = new Vector3(0.02f, -0.00072f, 0.0008f);
             }
-            if(cigareteTimer >= 6)
+            if(cigareteTimer >= 10)
             {
                 Destroy(head.transform.Find("mask object").Find("cigarete(Clone)").gameObject);
                 cigareteTimer = 0;
