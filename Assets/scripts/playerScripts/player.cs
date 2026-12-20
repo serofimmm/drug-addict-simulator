@@ -22,6 +22,9 @@ using UnityEngine.Animations;
 using System.Net;
 using System.Collections;
 using System.IO;
+using System.Text.Json;
+using UnityEditor.AdaptivePerformance.Editor;
+using Newtonsoft.Json;
 
 public class player : MonoBehaviour
 {
@@ -84,11 +87,18 @@ public class player : MonoBehaviour
     float lastUpdateTime = 0f;
     string worldName = null;
     float cigareteTimer = 0f;
+    GameObject fpsText = null;
 
     private void Awake()
     {
         Application.runInBackground = true;
         savePath = Application.persistentDataPath;
+        var settings = new
+        {
+            name = "",
+            showFps = false,
+            showShadow = true,
+        };
         if (SceneManager.GetActiveScene().name == "menu")
         {
             this.enabled = false;
@@ -102,6 +112,10 @@ public class player : MonoBehaviour
         {
             Directory.CreateDirectory(savePath + "/saves");
         }
+        if(!File.Exists(savePath+"/settings.json"))
+        {
+            File.WriteAllText(savePath+"/settings.json", JsonConvert.SerializeObject(settings.ToString()));
+        }   
     }
     IEnumerator Start()
     {
@@ -135,7 +149,23 @@ public class player : MonoBehaviour
         startHangry = hangryEl.anchoredPosition.x;
         walkAnimation = transform.parent.GetComponent<Animator>();
         toolDesk = GameObject.Find("toolDesk").GetComponent<TMP_Text>();
+        fpsText = GameObject.Find("fps");
         toolDesk.gameObject.SetActive(false);
+        if(getsetings("showFps") == "True")
+        {
+            fpsText.GetComponent<CanvasGroup>().alpha = 1;
+            fpsText.GetComponent<CanvasGroup>().interactable = true;
+            fpsText.GetComponent<CanvasGroup>().blocksRaycasts = true;
+        }
+        if(getsetings("showShadow") == "False")
+        {
+            QualitySettings.shadows = ShadowQuality.Disable;
+            QualitySettings.shadowDistance = 0f;
+        }
+        else
+        {
+            QualitySettings.shadows = ShadowQuality.All;
+        }
         if (SceneManager.GetActiveScene().name == "game")
         {
             worldName = startGame.worldName.Replace("\u200B", "").Replace("\uFEFF", "").Trim();
@@ -209,6 +239,7 @@ public class player : MonoBehaviour
 
     void Update()
     {
+        float fps = 1f / Time.deltaTime;
         if (SceneManager.GetActiveScene().name == "menu") return;
 
         if (SceneManager.GetActiveScene().name == "game")
@@ -232,7 +263,7 @@ public class player : MonoBehaviour
             }
         }
         item = inventory[selectedSlot];
-
+        fpsText.GetComponent<TMP_Text>().text = fps+" fps";
         if (item != null && item.prefab != nullObject)
         {
             if (lastitem == null || lastInvItem != item)
@@ -1022,6 +1053,41 @@ public class player : MonoBehaviour
             byte[] data = Encoding.UTF8.GetBytes(json + "\n");
             stream.Write(data);
             yield return null;
+        }
+    }
+
+    private string getsetings(string key)
+    {
+        if (File.Exists(savePath+"/settings.json"))
+        {
+            string json = File.ReadAllText(savePath + "/settings.json");
+            JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
+            JsonElement value = root.GetProperty(key);
+            if (value.ValueKind == JsonValueKind.String)
+            {
+                return root.GetProperty(key).GetString();
+            }
+            else if (value.ValueKind == JsonValueKind.Number)
+            {
+                return root.GetProperty(key).GetInt32().ToString();
+            }
+            else if (value.ValueKind == JsonValueKind.True || value.ValueKind == JsonValueKind.False)
+            {
+                return root.GetProperty(key).GetBoolean().ToString();
+            }
+        }
+        return null;
+    }
+
+    private void editSeting(string key, string value)
+    {
+        if (File.Exists(savePath + "/settings.json"))
+        {
+            string json = File.ReadAllText(savePath + "/settings.json");
+            Dictionary<string, string> settings = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
+            settings[key] = value;
+            File.WriteAllText(savePath + "/settings.json", JsonConvert.SerializeObject(settings));
         }
     }
 
