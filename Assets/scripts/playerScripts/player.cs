@@ -23,8 +23,6 @@ using System.Net;
 using System.Collections;
 using System.IO;
 using System.Text.Json;
-using UnityEditor.AdaptivePerformance.Editor;
-using Newtonsoft.Json;
 
 public class player : MonoBehaviour
 {
