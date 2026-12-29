@@ -1,14 +1,7 @@
 fileFormatVersion: 2
-guid: ebf27fb80cd52f240b6bfebe557e6e92
+guid: 8352ccd01e6542b4f8b8319e125ddbbc
 DefaultImporter:
   externalObjects: {}
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 987
-  packageName: EasyRoads3D Free v3
-  packageVersion: v3.2.5f2
-  assetPath: Assets/EasyRoads3D/SRP Support Packages/BUILT-IN.unitypackage
-  uploadId: 1086220
